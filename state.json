@@ -10,7 +10,8 @@
   "s-ind-vs-wi-2026-1st-t20i-match-highlights-v93ob",
   "s-ind-a-vs-aus-a-2026-1st-one-day-match-highlights-1wexqc",
   "s-ind-vs-wi-2026-3rd-odi-match-highlights-br6itb",
-  "s-ind-a-vs-aus-a-2026-2nd-test-day-4-match-highlights-ys8km9"
+  "s-ind-a-vs-aus-a-2026-2nd-test-day-4-match-highlights-ys8km9",
+  "s-ind-a-vs-aus-a-2026-2nd-test-day-3-match-highlights-n7oh9b"
  ],
  "reels": [
   {
@@ -148,6 +149,13 @@
    "start": 617.6,
    "sent": "2026-11-29",
    "by": "gh"
+  },
+  {
+   "title": "IND A vs AUS A 2026, 2nd Multi Day, Day 3: Match Highlights",
+   "short_title": "Maidan Par Dhoom! | IND A vs AUS A 2026 2nd Multi Day, Day 3",
+   "start": 249.2,
+   "sent": "2026-11-29",
+   "by": "gh"
   }
  ],
  "runs": [
@@ -173,6 +181,10 @@
   },
   {
    "ist": "2026-11-29 10:01",
+   "sent": 1
+  },
+  {
+   "ist": "2026-11-29 11:04",
    "sent": 1
   }
  ]
