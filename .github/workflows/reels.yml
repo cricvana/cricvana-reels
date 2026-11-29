@@ -1,33 +1,40 @@
-name: Cricvana Reels
+name: Cricvana Auto Shorts
 on:
   schedule:
-    - cron: "30 0 * * *"   # 06:00 IST roz
+    - cron: "15 0 * * *"   # 05:45 IST -> ~07:00 delivery
+    - cron: "15 5 * * *"   # 10:45 IST -> ~12:00
+    - cron: "15 12 * * *"  # 17:45 IST -> ~19:00
   workflow_dispatch:
+    inputs:
+      n:
+        description: "kitne shorts"
+        default: "5"
 permissions:
   contents: write
-concurrency: reels
+concurrency: shorts
 jobs:
-  build:
+  shorts:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
       - run: pip install -q requests
-      - name: Make reels (latest + throwback)
-        run: |
-          python make_reels.py "tags=men,season:2026" 2 2 || true
-          python make_reels.py "tags=men,season:2025" 1 1 || true
-          Y=$(shuf -i 2007-2024 -n1); echo "throwback $Y"
-          python make_reels.py "tags=men,season:$Y" 1 2 || true
-      - name: Publish to release
+      - name: Make + send shorts
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          ls out/*.mp4 >/dev/null 2>&1 || { echo "no new reels"; exit 0; }
-          T="reels-$(date -u +%Y%m%d-%H%M)"
-          gh release create "$T" out/*.mp4 out/manifest.jsonl --title "$T" --notes "Cricvana reels batch"
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: "8820031174"
+          CF_TOKEN: ${{ secrets.CF_TOKEN }}
+          CF_ACCOUNT: ${{ vars.CF_ACCOUNT }}
+          N: ${{ github.event.inputs.n || '5' }}
+        run: python auto_shorts.py
       - name: Save state
+        if: always()
         run: |
           git config user.name cricvana-bot && git config user.email cricvana@proton.me
-          git add state.json && git commit -m "state $(date -u +%F)" && git push || echo "nothing to commit"
+          git add state.json && git commit -m "state $(date -u +%F-%H%M)" && git pull --rebase -q && git push || echo "nothing to commit"
+      - name: Alert on failure
+        if: failure()
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+        run: curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" -d chat_id=8820031174 -d text="⚠️ Auto shorts run fail hua. Hark backup bhejega."
