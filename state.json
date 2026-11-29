@@ -15,7 +15,8 @@
   "s-ind-vs-wi-2026-2nd-odi-1st-innings-match-highlights-lbkkmr",
   "s-ind-vs-wi-2026-1st-odi-match-highlights-t8wn2",
   "s-ind-vs-afg-2026-3rd-odi-match-highlights-l3p37",
-  "s-ind-vs-afg-2026-2nd-odi-match-highlights-ouwi26"
+  "s-ind-vs-afg-2026-2nd-odi-match-highlights-ouwi26",
+  "s-ind-vs-afg-2026-1st-odi-match-highlights-9i4uvb"
  ],
  "reels": [
   {
@@ -188,6 +189,13 @@
    "start": 283.2,
    "sent": "2026-11-29",
    "by": "gh"
+  },
+  {
+   "title": "IND vs AFG 2026, 1st ODI: Match Highlights",
+   "short_title": "Maidan Mein Magic! | IND vs AFG 2026 1st ODI",
+   "start": 65.5,
+   "sent": "2026-11-29",
+   "by": "gh"
   }
  ],
  "runs": [
@@ -233,6 +241,10 @@
   },
   {
    "ist": "2026-11-29 16:47",
+   "sent": 1
+  },
+  {
+   "ist": "2026-11-29 17:46",
    "sent": 1
   }
  ]
