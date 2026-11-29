@@ -13,7 +13,8 @@
   "s-ind-a-vs-aus-a-2026-2nd-test-day-4-match-highlights-ys8km9",
   "s-ind-a-vs-aus-a-2026-2nd-test-day-3-match-highlights-n7oh9b",
   "s-ind-vs-wi-2026-2nd-odi-1st-innings-match-highlights-lbkkmr",
-  "s-ind-vs-wi-2026-1st-odi-match-highlights-t8wn2"
+  "s-ind-vs-wi-2026-1st-odi-match-highlights-t8wn2",
+  "s-ind-vs-afg-2026-3rd-odi-match-highlights-l3p37"
  ],
  "reels": [
   {
@@ -172,6 +173,13 @@
    "start": 503.6,
    "sent": "2026-11-29",
    "by": "gh"
+  },
+  {
+   "title": "IND vs AFG 2026, 3rd ODI: Match Highlights",
+   "short_title": "Maidan Mein Magic! | IND vs AFG 2026 3rd ODI",
+   "start": 65.0,
+   "sent": "2026-11-29",
+   "by": "gh"
   }
  ],
  "runs": [
@@ -209,6 +217,10 @@
   },
   {
    "ist": "2026-11-29 14:49",
+   "sent": 1
+  },
+  {
+   "ist": "2026-11-29 15:51",
    "sent": 1
   }
  ]
