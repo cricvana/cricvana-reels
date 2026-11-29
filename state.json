@@ -16,7 +16,8 @@
   "s-ind-vs-wi-2026-1st-odi-match-highlights-t8wn2",
   "s-ind-vs-afg-2026-3rd-odi-match-highlights-l3p37",
   "s-ind-vs-afg-2026-2nd-odi-match-highlights-ouwi26",
-  "s-ind-vs-afg-2026-1st-odi-match-highlights-9i4uvb"
+  "s-ind-vs-afg-2026-1st-odi-match-highlights-9i4uvb",
+  "s-ind-vs-sa-2025-5th-t20i-match-highlights-d9u3pu"
  ],
  "reels": [
   {
@@ -196,6 +197,13 @@
    "start": 65.5,
    "sent": "2026-11-29",
    "by": "gh"
+  },
+  {
+   "title": "IND vs SA 2025, 5th T20I: Match Highlights",
+   "short_title": "Maidan Mein Magic! | IND vs SA 2025 5th T20I",
+   "start": 215.4,
+   "sent": "2026-11-29",
+   "by": "gh"
   }
  ],
  "runs": [
@@ -245,6 +253,10 @@
   },
   {
    "ist": "2026-11-29 17:46",
+   "sent": 1
+  },
+  {
+   "ist": "2026-11-29 19:05",
    "sent": 1
   }
  ]
