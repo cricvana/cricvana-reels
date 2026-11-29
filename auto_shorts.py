@@ -26,17 +26,19 @@ def tg(method, data, files=None):
 def ai_text(bcci_title, old):
     """Title + caption via Cloudflare Workers AI; falls back to template. Never invent facts."""
     if CF_ACC and CF_TOK:
-        prompt = (f"BCCI video title: '{bcci_title}'. Write for an Indian cricket fan Facebook page 'Cricvana' in Hinglish (Roman Hindi). "
-                  f"{'This is an old throwback match. ' if old else ''}Return ONLY JSON: "
-                  '{"title": "max 60 chars, exciting India-fan title", "line1": "short Hinglish line", "line2": "short Hinglish line", "tags": ["#..",5 relevant hashtags]}. '
-                  "Do NOT mention any player name, over, score or result unless it is in the BCCI title. No emojis spam.")
+        prompt = (f"You write for 'Cricvana', an Indian cricket fan Facebook page. Video: BCCI highlight clip from '{bcci_title}'. "
+                  f"{'It is an old throwback match. ' if old else ''}Write in natural, catchy Hinglish (Roman Hindi, like Indian fans talk on social media). "
+                  "STRICT: do NOT state who won, any score, player name, over or result, and do not say shot, six, four, wicket or catch (we do not know what happens in the clip). Hype the moment and Team India spirit only. "
+                  'Return ONLY JSON: {"title": "punchy title, max 55 chars", "line1": "one hype line, max 60 chars", "line2": "one line asking fans to comment or share, max 60 chars", "tags": ["5 relevant hashtags incl. match/series tag"]}')
         try:
-            r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{CF_ACC}/ai/run/@cf/meta/llama-3.1-8b-instruct",
-                              headers={"Authorization": f"Bearer {CF_TOK}"}, json={"messages": [{"role": "user", "content": prompt}], "max_tokens": 300}, timeout=60).json()
+            r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{CF_ACC}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+                              headers={"Authorization": f"Bearer {CF_TOK}"}, json={"messages": [{"role": "user", "content": prompt}], "max_tokens": 300, "temperature": 0.95}, timeout=60).json()
             res = r.get("result") or {}
             if not res: raise RuntimeError(str(r.get("errors"))[:200])
-            txt = res.get("response") or res["choices"][0]["message"]["content"]; j = json.loads(re.search(r"\{.*\}", txt, re.S).group(0))
-            if j.get("title") and j.get("line1"): return j
+            txt = res.get("response") or res["choices"][0]["message"]["content"]
+            j = txt if isinstance(txt, dict) else json.loads(re.search(r"\{.*\}", str(txt), re.S).group(0))
+            if j.get("title") and j.get("line1"):
+                mt, sub = m.titles(bcci_title); j["title"] = f"{j['title']} | {sub} {mt}"[:95]; return j
         except Exception as e: print("AI fallback", e)
     mt, sub = m.titles(bcci_title)
     return {"title": f"{'THROWBACK: ' if old else ''}{sub} | {mt} ka jalwa", "line1": random.choice(m.CAPS), "line2": "Aisi aur clips ke liye Cricvana follow karo", "tags": []}
