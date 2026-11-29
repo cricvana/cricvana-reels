@@ -33,7 +33,9 @@ def ai_text(bcci_title, old):
         try:
             r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{CF_ACC}/ai/run/@cf/meta/llama-3.1-8b-instruct",
                               headers={"Authorization": f"Bearer {CF_TOK}"}, json={"messages": [{"role": "user", "content": prompt}], "max_tokens": 300}, timeout=60).json()
-            res = r["result"]; txt = res.get("response") or res["choices"][0]["message"]["content"]; j = json.loads(re.search(r"\{.*\}", txt, re.S).group(0))
+            res = r.get("result") or {}
+            if not res: raise RuntimeError(str(r.get("errors"))[:200])
+            txt = res.get("response") or res["choices"][0]["message"]["content"]; j = json.loads(re.search(r"\{.*\}", txt, re.S).group(0))
             if j.get("title") and j.get("line1"): return j
         except Exception as e: print("AI fallback", e)
     mt, sub = m.titles(bcci_title)
