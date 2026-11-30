@@ -19,7 +19,8 @@
   "s-ind-vs-afg-2026-1st-odi-match-highlights-9i4uvb",
   "s-ind-vs-sa-2025-5th-t20i-match-highlights-d9u3pu",
   "s-ind-vs-sa-2025-3rd-t20i-match-highlights-co2zl2o",
-  "s-ind-vs-sa-2025-2nd-t20i-match-highlights-fl8ori"
+  "s-ind-vs-sa-2025-2nd-t20i-match-highlights-fl8ori",
+  "s-ind-vs-sa-2025-1st-t20i-match-highlights-x91988"
  ],
  "reels": [
   {
@@ -220,6 +221,13 @@
    "start": 577.9,
    "sent": "2026-11-29",
    "by": "gh"
+  },
+  {
+   "title": "IND vs SA 2025, 1st T20I: Match Highlights",
+   "short_title": "IND vs SA | IND vs SA 2025 1st T20I",
+   "start": 64.5,
+   "sent": "2026-11-30",
+   "by": "gh"
   }
  ],
  "runs": [
@@ -282,6 +290,13 @@
   {
    "ist": "2026-11-29 21:48",
    "sent": 1
+  },
+  {
+   "ist": "2026-11-30 07:34",
+   "sent": 1
   }
+ ],
+ "hooks": [
+  "DIL KI DHADKAN"
  ]
 }
