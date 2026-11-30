@@ -66,7 +66,7 @@ def render(src, out, start, top, sub, cap):
     W, H, vw = 1080, 1920, 972
     vf = (f"color=c={BG}:s={W}x{H}:d={LEN}[bg];[0:v]scale=-2:690,crop=1010:690,setsar=1,fade=t=in:d=0.4,fade=t=out:st={LEN-0.6}:d=0.6[v];"
           f"[bg][v]overlay=(W-w)/2:(H-h)/2[b];[b]drawbox=x=0:y=560:w={W}:h=6:color={ACC}:t=fill,drawbox=x=0:y=1354:w={W}:h=6:color={ACC}:t=fill,"
-          + block(top.upper(), 20, 2, 70, 470, color="0xffd400", up=True, anim=True) + "," + block(sub.upper(), 40, 1, 34, 492, SUB) + ","
+          + block(top.upper(), 20, 2, 70, 470, color="0xffd400", up=True, anim=True) + "," + block(sub.upper(), 46, 2, 30, 478, SUB) + ","
           + block(cap, 30, 2, 48, 1430) + f",drawtext=fontfile={FONT}:text='@cricvana':fontcolor={ACC}:fontsize=40:x=(w-tw)/2:y=1770"
           f"[t];[1:v]format=rgba,fade=t=in:st={LEN-5}:d=0.4:alpha=1[btn];[t][btn]overlay=x=(W-w)/2:y='if(lt(t,{LEN-5}),H,if(lt(t,{LEN-4.6}),1630+(H-1630)*(1-(t-{LEN-5})/0.4),1630-10*abs(sin(2*PI*1.2*(t-{LEN-4.6})))))':enable='gte(t,{LEN-5})'"
           f"[o]")
