@@ -80,8 +80,23 @@ def cut(src, segs, out):
     for p in parts: os.unlink(p)
     os.unlink(lst); return out
 
+# ---------- intro title (motion graphic, gone after ~1.5s) ----------
+INTRO = None   # (title, small line) set by pro_shorts before rendering
+def intro_fx():
+    if not INTRO or not esc(INTRO[0]): return ""
+    big, small = INTRO
+    slide = "(w-tw)/2-(1-min(1\\,t/0.18))*w+max(0\\,(t-1.25)/0.25)*w"
+    a = (f"drawtext=fontfile={ANTON}:text='{esc(big.upper())}':fontsize=104:fontcolor=black:box=1:boxcolor=0xffd400:boxborderw=26"
+         f":x='{slide}':y=(h/2)-150:enable='lt(t\\,1.5)'")
+    b = (f"drawtext=fontfile={PXB}:text='{esc(small.upper())}':fontsize=44:fontcolor=white:box=1:boxcolor=black@0.75:boxborderw=18"
+         f":x='(w-tw)/2+(1-min(1\\,max(0\\,t-0.08)/0.18))*w-max(0\\,(t-1.2)/0.25)*w':y=(h/2)+10:enable='lt(t\\,1.5)'")
+    flash = "drawbox=x=0:y=0:w=iw:h=ih:color=white@0.35:t=fill:enable='lt(t\\,0.08)'"
+    return ",".join([flash, a, b])
+
 # ---------- looks ----------
 def enc(core, out, fc, d):
+    fx = intro_fx()
+    if fx and fc.endswith("[o]"): fc = fc[:-3] + "," + fx + "[o]"
     run(["ffmpeg", "-y", "-v", "error", "-i", core, "-filter_complex", fc + f";[0:a]volume=0.9,afade=t=out:st={max(0, d-0.5):.2f}:d=0.5[a]",
          "-map", "[o]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30",
          "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out])

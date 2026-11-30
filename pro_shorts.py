@@ -29,14 +29,14 @@ def tg(method, data, files=None):
         time.sleep(5)
 
 def nice(n): return n.title() if n else None
-HOOKS = {
-    "SIX":    ["{B} KA SIX", "{B} NE MAARA SIX", "SIX! {B} KA JALWA", "{B} KA ZORDAR SIX", "{B} KA LAMBA SIX"],
-    "SIX0":   ["TEAM INDIA KA SIX", "INDIA KA ZORDAR SIX", "SIX! INDIA KA JAWAB", "YE RAHA INDIA KA SIX"],
-    "FOUR":   ["{B} KA CHAUKA", "{B} NE MAARA FOUR", "{B} KA SHAANDAR CHAUKA", "FOUR! {B} KA CLASS"],
-    "FOUR0":  ["TEAM INDIA KA CHAUKA", "INDIA KA SHAANDAR FOUR", "FOUR! INDIA KA DUM"],
-    "WICKET": ["{W} KA WICKET", "{W} NE UDAYA WICKET", "WICKET! {W} KA KAMAAL", "{W} NE TODI PARTNERSHIP"],
-    "WICKET0":["INDIA KO MILA WICKET", "WICKET! INDIA KA DHAMAKA", "TEAM INDIA KA WICKET"],
-    "MONTAGE":["{B} KE SAARE BOUNDARIES", "{B} KI TOOFANI BATTING", "{B} KA SHOW", "{B} KE CHAUKE-CHHAKKE"],
+HOOKS = {   # plain + factual (user 2026-11-30): says exactly what the clip shows
+    "SIX":    ["{B} KA SIX", "{B} NE MAARA SIX"],
+    "SIX0":   ["INDIA KA SIX", "TEAM INDIA KA SIX"],
+    "FOUR":   ["{B} KA CHAUKA", "{B} NE MAARA FOUR"],
+    "FOUR0":  ["INDIA KA CHAUKA", "TEAM INDIA KA FOUR"],
+    "WICKET": ["{W} KA WICKET", "{W} NE LIYA WICKET"],
+    "WICKET0":["INDIA KO WICKET", "TEAM INDIA KA WICKET"],
+    "MONTAGE":["{B} KE SAARE BOUNDARIES", "{B} KI BATTING"],
 }
 def hook_for(mo, recent):
     if mo["kind"] == "MONTAGE": key = "MONTAGE"
@@ -133,7 +133,8 @@ def main():
     pal = random.choice(S.PALETTES)
     day = NOW.timetuple().tm_yday; style = S.TRENDS[(day * 3 + [11, 14, 19].index(SLOT)) % len(S.TRENDS)]
     # user 2026-11-30 08:03: no hook/caption text on the video - he adds his own title; only the match line stays
-    vh, cap = "", ""
+    vh, cap = "", ""   # no static text; title only as a 1.5s intro motion graphic (user 2026-11-30 08:06)
+    S.INTRO = (hook, sub.replace(" vs ", " vs ") + " • " + mt)
     outs = [(S.classic(core, f"/tmp/c_{SLOT}.mp4", vh, subline, cap, pal), "1/3 • Classic template"),
             (S.full(core, f"/tmp/f_{SLOT}.mp4", vh, subline, None, pal), "2/3 • Full 9:16"),
             (S.trend(core, f"/tmp/t_{SLOT}.mp4", vh, subline, cap, style, pal), f"3/3 • Naya style: {TREND_NAMES[style]}")]
@@ -141,7 +142,7 @@ def main():
     tags += [t for t in TAGS if t not in tags][:8 - len(tags)]
     caption = f"{title}\n{j['line1']}\n{j['line2']}\n\n{' '.join(tags)}\n\n🎥 Video credit: BCCI (bcci.tv) – original match highlights"
     tg("sendMessage", {"chat_id": CHAT, "parse_mode": "HTML", "disable_notification": "true",
-                       "text": f"🎬 <b>{SLOT}:00 batch</b> – ek moment, 3 style\n<b>Title (video pe khud lagao):</b>\n<code>{esc(title)}</code>\nJo pasand aaye wahi daalna 👇"})
+                       "text": f"🎬 <b>{SLOT}:00 batch</b> – ek moment, 3 style\n<b>Title:</b>\n<code>{esc(title)}</code>\nJo pasand aaye wahi daalna 👇"})
     sent = 0
     for path, label in outs:
         with open(path, "rb") as f:
