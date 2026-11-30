@@ -132,15 +132,16 @@ def main():
     core = f"/tmp/core_{SLOT}.mp4"; S.cut(src, mo["segs"], core)
     pal = random.choice(S.PALETTES)
     day = NOW.timetuple().tm_yday; style = S.TRENDS[(day * 3 + [11, 14, 19].index(SLOT)) % len(S.TRENDS)]
-    cap = j["line1"][:60]
-    outs = [(S.classic(core, f"/tmp/c_{SLOT}.mp4", hook, subline, cap, pal), "1/3 • Classic template"),
-            (S.full(core, f"/tmp/f_{SLOT}.mp4", hook, subline, None, pal), "2/3 • Full 9:16"),
-            (S.trend(core, f"/tmp/t_{SLOT}.mp4", hook, subline, cap, style, pal), f"3/3 • Naya style: {TREND_NAMES[style]}")]
+    # user 2026-11-30 08:03: no hook/caption text on the video - he adds his own title; only the match line stays
+    vh, cap = "", ""
+    outs = [(S.classic(core, f"/tmp/c_{SLOT}.mp4", vh, subline, cap, pal), "1/3 • Classic template"),
+            (S.full(core, f"/tmp/f_{SLOT}.mp4", vh, subline, None, pal), "2/3 • Full 9:16"),
+            (S.trend(core, f"/tmp/t_{SLOT}.mp4", vh, subline, cap, style, pal), f"3/3 • Naya style: {TREND_NAMES[style]}")]
     tags = [t for t in (j.get("tags") or []) if str(t).startswith("#") and len(t) < 30][:3]
     tags += [t for t in TAGS if t not in tags][:8 - len(tags)]
     caption = f"{title}\n{j['line1']}\n{j['line2']}\n\n{' '.join(tags)}\n\n🎥 Video credit: BCCI (bcci.tv) – original match highlights"
     tg("sendMessage", {"chat_id": CHAT, "parse_mode": "HTML", "disable_notification": "true",
-                       "text": f"🎬 <b>{SLOT}:00 batch</b> – ek moment, 3 style\n<b>{esc(title)}</b>\nJo pasand aaye wahi daalna 👇"})
+                       "text": f"🎬 <b>{SLOT}:00 batch</b> – ek moment, 3 style\n<b>Title (video pe khud lagao):</b>\n<code>{esc(title)}</code>\nJo pasand aaye wahi daalna 👇"})
     sent = 0
     for path, label in outs:
         with open(path, "rb") as f:

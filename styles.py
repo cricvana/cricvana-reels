@@ -36,6 +36,7 @@ def wrap(t, w, k=3):
         else: cur = (cur + " " + word).strip()
     out.append(cur); return [x for x in out if x][:k]
 def txt(t, f, size, y, color="white", box=None, border=0, anim=True, x="(w-tw)/2", extra=""):
+    if not esc(t): return "null"
     a = f"drawtext=fontfile={f}:text='{esc(t)}':fontsize={size}:fontcolor={color}:x={x}"
     a += f":y='{y}+(36*max(0\\,1-t/0.35))'" if anim else f":y={y}"
     if anim: a += ":alpha='min(1\\,t/0.3)'"
@@ -97,7 +98,7 @@ def classic(core, out, hook, sub, cap, pal=None):
 
 def full(core, out, hook, sub, punch=None, pal=None):
     BG, ACC, SUB = pal or random.choice(PALETTES); d = dur(core); pt = punch if punch else d * 0.45
-    words = hook.upper().split(); a, b = " ".join(words[:max(1, len(words) // 2)]), " ".join(words[max(1, len(words) // 2):])
+    words = hook.upper().split() or [""]; a, b = " ".join(words[:max(1, len(words) // 2)]), " ".join(words[max(1, len(words) // 2):])
     z = f"(1+0.10*between(t\\,{pt-0.2:.2f}\\,{pt+1.6:.2f}))"
     f = [txt(a, ANTON, 92, 250, border=6), txt(b or " ", ANTON, 92, 362, color="black", box="0xffd400")] if b else [txt(a, ANTON, 96, 300, border=6)]
     f += [txt(sub.upper(), PXB, 34, 500, color="white", box="black@0.55", anim=False), pbar(d, ACC), wm("white@0.8", H - 150)]
