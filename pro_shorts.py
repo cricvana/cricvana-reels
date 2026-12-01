@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cricvana PRO shorts (GitHub Actions, 11:00 / 14:00 / 19:00 IST).
+"""Cricvana shorts (GitHub Actions, every hour 07:00-23:00 IST): up to 4 different matches per batch (new + old mixed), 1 best moment each, 1st (classic) template.
 Each run: find ONE real key moment (scorebug-proven SIX / FOUR / WICKET, or a player's boundaries montage),
 render it in 3 looks (classic template, full 9:16, today's trend style) and send all 3 to the Telegram DM.
 Hook/title say exactly what happens - built only from facts the scorebug proves.
@@ -15,7 +15,7 @@ OLD_YEARS = ["2007", "2011", "2013", "2016", "2017", "2018", "2019", "2021", "20
 SKIP = m.SKIP + ["ind a ", "india a "]          # BCCI permission = senior Team India only
 TAGS = ["#TeamIndia", "#IndianCricket", "#Cricket", "#Cricvana", "#BleedBlue", "#CricketReels"]
 NOW = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=5, minutes=30)
-SLOT = int(os.environ.get("SLOT") or min([11, 14, 19], key=lambda h: abs(h - (NOW.hour + NOW.minute / 60))))
+SLOT = int(os.environ.get("SLOT") or NOW.hour)
 TREND_NAMES = {"meme": "Meme caption", "split": "Split screen zoom", "cinematic": "Cinematic", "neon": "Neon frame", "blurfill": "Blur fill", "vhs": "Retro VHS glitch"}
 
 def esc(s): return html.escape(str(s), quote=False)
@@ -72,7 +72,7 @@ def candidates(s, old):
     for q in qs:
         try: out += m.listing(q)[0]
         except Exception as e: print("listing", q, e)
-    used = set(s.get("pro_done", []))
+    used = set(s.get("pro_done", [])) if old else set()   # new matches can give more moments; dedup by moment
     ok = [v for v in out if v.get("playbackUrl") and v["slug"] not in used and "highlight" in v["title"].lower()
           and not any(k in v["title"].lower() + " " for k in SKIP)]
     if old: random.shuffle(ok)
@@ -80,81 +80,97 @@ def candidates(s, old):
 
 def rank(e): return {"SIX": 3, "WICKET": 2, "FOUR": 1}[e["kind"]] * 10 + (5 if (e.get("batter") or e.get("bowler")) else 0) + random.random()
 
-def find_moment(v, s):
+def find_moments(v, s, k=1):
+    """Up to k best India moments of one match (different kinds first). Each gets 'sure' = scorebug was on screen
+    right at the moment, so the clip window is reliable -> only then a title goes on the video (user 2026-12-01)."""
     src = str(m.SRC / f"{v['slug'][:50]}.mp4")
     m.run(["ffmpeg", "-y", "-v", "error", "-i", v["playbackUrl"], "-c", "copy", src], 1500)
     tl, total = E.timeline(src)
     ev = E.india_events(E.events(tl)); print(v["title"], len(tl), "readings", len(ev), "events")
-    if not ev: Path(src).unlink(missing_ok=True); return None, None
+    done = set(s.get("moments", []))
+    ev = [e for e in ev if f"{v['slug']}@{int(e['t1'])}" not in done]
+    if not ev: Path(src).unlink(missing_ok=True); return None, []
     ev = E.enrich(src, ev); L = S.loud(src)
     for e in ev:
-        gap = e["t1"] - e["t0"]
+        gap = e["t1"] - e["t0"]; e["sure"] = gap <= 8
         if gap > 8:   # scorebug hidden (replays): moment is just after t0
             near = [p for p in L if e["t0"] <= p[0] <= min(e["t1"], e["t0"] + 25)]
             pk = max(near, key=lambda p: p[1])[0] if near else e["t0"] + 6
             e["seg"] = (max(0, pk - 8), pk + 7)
         else: e["seg"] = S.window(L, e["t1"])
-    bats = {}
-    for e in ev:
-        if e["kind"] in ("SIX", "FOUR") and e.get("batter"): bats.setdefault(e["batter"], []).append(e)
-    star = max(bats.items(), key=lambda kv: len(kv[1]), default=(None, []))
-    if SLOT == 19 and len(star[1]) >= 3:
-        segs = [(max(0, e["seg"][0] + 2), e["seg"][0] + 2 + min(10, e["seg"][1] - e["seg"][0] - 2)) for e in star[1][:8]]
-        return src, {"kind": "MONTAGE", "batter": star[0], "segs": segs, "n": len(star[1])}
-    done = set(s.get("moments", []))
-    ev = [e for e in ev if f"{v['slug']}@{int(e['t1'])}" not in done]
-    if not ev: Path(src).unlink(missing_ok=True); return None, None
-    best = max(ev, key=rank); best["segs"] = [best["seg"]]
-    return src, best
+        e["segs"] = [e["seg"]]
+    out, kinds = [], set()
+    for e in sorted(ev, key=rank, reverse=True):
+        if len(out) >= k: break
+        if e["kind"] in kinds and len(ev) > k: continue
+        if any(abs(e["t1"] - o["t1"]) < 20 for o in out): continue
+        out.append(e); kinds.add(e["kind"])
+    return src, out
 
-def main():
-    s = m.st(); s.setdefault("pro_done", []); s.setdefault("moments", []); s.setdefault("hooks", [])
-    old = SLOT == 14
-    tried, src, mo, v = 0, None, None, None
-    for pool_old in ([old, not old] if old else [False, True]):
-        for v in candidates(s, pool_old)[:3]:
-            tried += 1
-            try:
-                src, mo = find_moment(v, s)
-                if mo: break
-                s["pro_done"].append(v["slug"])     # no readable scorebug / no India moment
-            except Exception: traceback.print_exc()
-        if mo: break
-    if not mo:
-        tg("sendMessage", {"chat_id": CHAT, "text": f"⚠️ {SLOT}:00 batch: koi pakka key moment nahi mila ({tried} match check kiye). Agle slot me phir try hoga.", "disable_notification": "true"})
-        m.save(s); return
+BATCH_MAX = int(os.environ.get("BATCH_MAX", "4"))   # shorts per hourly batch
+TIME_BUDGET = 40 * 60                                # seconds; runner job limit 55 min
+T0 = time.time()
+
+def hook_text(mo, recent):
+    if not mo.get("sure"): return ""                 # not 100% sure -> no title on video, user adds his own
+    return hook_for(mo, recent)
+
+def send_one(v, mo, s, n):
     mt, sub = m.titles(v["title"]); yr = re.search(r"20\d\d", v["title"]); is_old = bool(yr) and int(yr.group(0)) < 2025
     subline = ("THROWBACK • " if is_old else "") + f"{sub} | {mt}"
-    hook = hook_for(mo, s["hooks"][-25:]); s["hooks"] = (s["hooks"] + [hook])[-60:]
-    title_hint = f"{hook.title()} | {sub} {mt}"
-    j = ai_lines(facts(mo, mt, sub), title_hint)
-    title = f"{hook.title()} | {sub} {mt}"[:100]      # clear + factual (user 2026-11-30)
-    core = f"/tmp/core_{SLOT}.mp4"; S.cut(src, mo["segs"], core)
-    pal = random.choice(S.PALETTES)
-    day = NOW.timetuple().tm_yday; style = S.TRENDS[(day * 3 + [11, 14, 19].index(SLOT)) % len(S.TRENDS)]
-    # user 2026-11-30 08:03: no hook/caption text on the video - he adds his own title; only the match line stays
-    vh, cap = "", ""   # no static text; title only as a 1.5s intro motion graphic (user 2026-11-30 08:06)
-    S.INTRO = (hook, sub.replace(" vs ", " vs ") + " • " + mt)
-    outs = [(S.classic(core, f"/tmp/c_{SLOT}.mp4", vh, subline, cap, pal), "1/3 • Classic template"),
-            (S.full(core, f"/tmp/f_{SLOT}.mp4", vh, subline, None, pal), "2/3 • Full 9:16"),
-            (S.trend(core, f"/tmp/t_{SLOT}.mp4", vh, subline, cap, style, pal), f"3/3 • Naya style: {TREND_NAMES[style]}")]
+    hook = hook_text(mo, s["hooks"][-25:])
+    if hook: s["hooks"] = (s["hooks"] + [hook])[-60:]
+    k = {"SIX": "SIX", "FOUR": "FOUR", "WICKET": "WICKET"}[mo["kind"]]
+    who = nice(mo.get("batter") or mo.get("bowler"))
+    title = (f"{hook.title()} | {sub} {mt}" if hook else f"{sub} {mt} | {k}")[:100]
+    core = f"/tmp/core_{n}.mp4"; S.cut(src_of[v["slug"]], mo["segs"], core)
+    S.INTRO = None
+    out = S.classic(core, f"/tmp/c_{n}.mp4", hook, subline, "", random.choice(S.PALETTES))   # 1st template (user 2026-12-01)
+    j = ai_lines(facts(mo, mt, sub), title)
     tags = [t for t in (j.get("tags") or []) if str(t).startswith("#") and len(t) < 30][:3]
     tags += [t for t in TAGS if t not in tags][:8 - len(tags)]
     caption = f"{title}\n{j['line1']}\n{j['line2']}\n\n{' '.join(tags)}\n\n🎥 Video credit: BCCI (bcci.tv) – original match highlights"
-    tg("sendMessage", {"chat_id": CHAT, "parse_mode": "HTML", "disable_notification": "true",
-                       "text": f"🎬 <b>{SLOT}:00 batch</b> – ek moment, 3 style\n<b>Title:</b>\n<code>{esc(title)}</code>\nJo pasand aaye wahi daalna 👇"})
-    sent = 0
-    for path, label in outs:
-        with open(path, "rb") as f:
-            if tg("sendVideo", {"chat_id": CHAT, "caption": label, "supports_streaming": "true", "disable_notification": "true"}, {"video": f}): sent += 1
-        Path(path).unlink(missing_ok=True)
-    tg("sendMessage", {"chat_id": CHAT, "parse_mode": "HTML", "disable_notification": "true", "text": f"<b>Caption (copy karo):</b>\n<code>{esc(caption)}</code>"})
-    for a, b in mo["segs"]: s["moments"].append(f"{v['slug']}@{int(b)}")
-    s["moments"] = s["moments"][-500:]
-    s["reels"].append({"title": v["title"], "short_title": title, "hook": hook, "kind": mo["kind"], "style": style, "sent": NOW.strftime("%Y-%m-%d %H:%M"), "by": "gh-pro", "videos": sent})
-    s["pro_done"].append(v["slug"])
-    s.setdefault("runs", []).append({"ist": NOW.strftime("%Y-%m-%d %H:%M"), "slot": SLOT, "sent": sent}); s["runs"] = s["runs"][-200:]
-    m.save(s); Path(src).unlink(missing_ok=True); Path(core).unlink(missing_ok=True)
-    print("SENT", sent, title)
+    note = "" if hook else "\n<i>(video pe title nahi lagaya – pakka nahi tha, apna laga lena)</i>"
+    ok = False
+    with open(out, "rb") as f:
+        ok = bool(tg("sendVideo", {"chat_id": CHAT, "parse_mode": "HTML", "supports_streaming": "true", "disable_notification": "true",
+                                   "caption": (f"<b>{esc(sub)} • {esc(mt)}</b> – {k}{(' • ' + esc(who)) if who else ''}{note}\n\n<b>Caption:</b>\n<code>{esc(caption)}</code>")[:1020]}, {"video": f}))
+    Path(out).unlink(missing_ok=True); Path(core).unlink(missing_ok=True)
+    s["moments"].append(f"{v['slug']}@{int(mo['t1'])}"); s["moments"] = s["moments"][-800:]
+    s["reels"].append({"title": v["title"], "short_title": title, "hook": hook, "kind": mo["kind"], "sent": NOW.strftime("%Y-%m-%d %H:%M"), "by": "gh-hourly", "ok": ok})
+    s["reels"] = s["reels"][-400:]
+    return ok
+
+src_of = {}
+def main():
+    s = m.st(); s.setdefault("pro_done", []); s.setdefault("moments", []); s.setdefault("hooks", []); s.setdefault("reels", []); s.setdefault("recent_matches", [])
+    recent = set(s["recent_matches"][-12:])            # different topics: no match repeated within ~3 batches
+    new = [v for v in candidates(s, False) if v["slug"] not in recent]
+    old = [v for v in candidates(s, True) if v["slug"] not in recent]
+    order = []
+    for i in range(max(len(new), len(old))):           # mix new + old matches
+        for pool in ((new, old) if (SLOT + i) % 2 else (old, new)):
+            if i < len(pool): order.append(pool[i])
+    sent, tried, kinds = 0, 0, []
+    for v in order:
+        if sent >= BATCH_MAX or time.time() - T0 > TIME_BUDGET or tried >= BATCH_MAX + 3: break
+        tried += 1
+        try:
+            src, mos = find_moments(v, s, 1)
+            if not mos:
+                if v in old: s["pro_done"].append(v["slug"])
+                continue
+            src_of[v["slug"]] = src
+            for mo in mos:
+                if send_one(v, mo, s, sent): sent += 1
+            s["recent_matches"] = (s["recent_matches"] + [v["slug"]])[-40:]
+            if v in old: s["pro_done"].append(v["slug"])
+            Path(src).unlink(missing_ok=True)
+        except Exception: traceback.print_exc()
+        m.save(s)
+    if not sent:
+        tg("sendMessage", {"chat_id": CHAT, "text": f"⚠️ {NOW:%H:%M} batch: koi pakka moment nahi mila ({tried} match check kiye). Agle ghante phir try hoga.", "disable_notification": "true"})
+    s.setdefault("runs", []).append({"ist": NOW.strftime("%Y-%m-%d %H:%M"), "slot": SLOT, "sent": sent}); s["runs"] = s["runs"][-300:]
+    m.save(s); print("SENT", sent)
 
 if __name__ == "__main__": main()
