@@ -1,0 +1,24 @@
+name: Cricvana Classic Backup
+on:
+  schedule:
+    - cron: "30 11 * * *"   # 17:00 IST - aaj ka classic (edit ke saath) Telegram DM pe, pinned
+  workflow_dispatch:
+concurrency: classic
+jobs:
+  classic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - run: pip install -q requests
+      - name: Render + send classic
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: "8820031174"
+        run: python classic_tg.py
+      - name: Alert on failure
+        if: failure()
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+        run: curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" -d chat_id=8820031174 -d text="⚠️ Classic backup run fail hua. Hark dekh lega."
