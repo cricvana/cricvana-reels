@@ -19,7 +19,7 @@ def font(n):
 ANTON, BEBAS, PBLACK, PXB = (font(x) for x in ["Anton-Regular.ttf", "BebasNeue-Regular.ttf", "Poppins-Black.ttf", "Poppins-ExtraBold.ttf"])
 W, H = 1080, 1920
 PALETTES = [("0x0b1d3a", "0xff7a00", "0xffb066"), ("0x0a0a0a", "0xffc400", "0xffe08a"), ("0x062a5c", "0xff9933", "0x7fd17f"), ("0x1a0b2e", "0x00d4ff", "0x9be7ff")]
-TRENDS = ["meme", "split", "cinematic", "neon", "blurfill"]
+TRENDS = ["meme", "split", "cinematic", "neon", "blurfill", "vhs"]
 
 def run(c, t=1800):
     r = subprocess.run(c, capture_output=True, text=True, timeout=t)
@@ -142,6 +142,12 @@ def trend(core, out, hook, sub, cap, style, pal=None):
         fc = (f"color=c=0x05060f:s={W}x{H}:d={d:.2f}[bg];[0:v]scale=1000:-2,setsar=1[v];[bg][v]overlay=(W-w)/2:(H-h)/2,"
               f"drawbox=x=30:y=(ih-562)/2-10:w=1020:h=582:color={ACC}@0.35:t=18,drawbox=x=36:y=(ih-562)/2-4:w=1008:h=570:color={ACC}:t=4,"
               + ",".join(h1 + [txt(sub.upper(), PXB, 32, 1340, color=SUB, anim=False), txt(cap, PXB, 44, 1420, anim=False), wm(ACC, H - 170)]) + "[o]")
+    elif style == "vhs":     # retro VHS/glitch: RGB split flicker, grain, REC tag, tinted hook
+        h1, _ = lines(HK, ANTON, 88, 260, 20, color="white", border=5)
+        fc = (f"color=c=0x080808:s={W}x{H}:d={d:.2f}[bg];[0:v]scale={W}:-2,setsar=1,"
+              f"rgbashift=rh=-7:bh=7:enable='lt(mod(t\\,2.5)\\,0.25)',noise=alls=14:allf=t,eq=saturation=1.25:contrast=1.08[g];"
+              f"[bg][g]overlay=0:(H-h)/2,"
+              + ",".join(h1 + [txt("REC", PXB, 40, 150, color="0xff2020", anim=False), txt(sub.upper(), PXB, 32, 1330, color=SUB, anim=False), txt(cap, PXB, 44, 1420, anim=False), wm("white@0.8", H - 170)]) + "[o]")
     else:                    # blurfill: blurred zoomed background + big clip + hook box
         h1, _ = lines(HK, ANTON, 90, 260, 20, color="black", box="0xffd400", anim=True)
         fc = (f"[0:v]split[a][b];[a]scale=-2:{H},crop={W}:{H},boxblur=28:2,eq=brightness=-0.12[bg];[b]scale={W}:-2,setsar=1[v];[bg][v]overlay=0:(H-h)/2,"
