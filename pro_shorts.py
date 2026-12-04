@@ -16,7 +16,7 @@ SKIP = m.SKIP + ["ind a ", "india a "]          # BCCI permission = senior Team 
 TAGS = ["#TeamIndia", "#IndianCricket", "#Cricket", "#Cricvana", "#BleedBlue", "#CricketReels"]
 NOW = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=5, minutes=30)
 SLOT = int(os.environ.get("SLOT") or NOW.hour)
-TREND_NAMES = {"meme": "Meme caption", "split": "Split screen zoom", "cinematic": "Cinematic", "neon": "Neon frame", "blurfill": "Blur fill", "vhs": "Retro VHS glitch"}
+TREND_NAMES = {"meme": "Meme caption", "split": "Split screen zoom", "cinematic": "Cinematic", "neon": "Neon frame", "blurfill": "Blur fill", "vhs": "Retro VHS glitch", "ticker": "TV news ticker"}
 
 def esc(s): return html.escape(str(s), quote=False)
 def tg(method, data, files=None):
