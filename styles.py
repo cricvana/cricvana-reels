@@ -19,7 +19,7 @@ def font(n):
 ANTON, BEBAS, PBLACK, PXB = (font(x) for x in ["Anton-Regular.ttf", "BebasNeue-Regular.ttf", "Poppins-Black.ttf", "Poppins-ExtraBold.ttf"])
 W, H = 1080, 1920
 PALETTES = [("0x0b1d3a", "0xff7a00", "0xffb066"), ("0x0a0a0a", "0xffc400", "0xffe08a"), ("0x062a5c", "0xff9933", "0x7fd17f"), ("0x1a0b2e", "0x00d4ff", "0x9be7ff")]
-TRENDS = ["meme", "split", "cinematic", "neon", "blurfill", "vhs", "ticker"]
+TRENDS = ["meme", "split", "cinematic", "neon", "blurfill", "vhs", "ticker", "polaroid"]
 
 def run(c, t=1800):
     r = subprocess.run(c, capture_output=True, text=True, timeout=t)
@@ -154,6 +154,11 @@ def trend(core, out, hook, sub, cap, style, pal=None):
         fc = (f"color=c=0x0a1428:s={W}x{H}:d={d:.2f}[bg];[0:v]scale={W}:-2,setsar=1,eq=contrast=1.08:saturation=1.12[v];[bg][v]overlay=0:(H-h)/2,"
               f"drawbox=x=0:y=1770:w={W}:h=84:color=0xffd400:t=fill,"
               + ",".join([txt("LIVE REPLAY", PXB, 38, 190, color="white", box="0xc8102e", anim=False, x="60")] + h1 + [tk, pbar(d, "0xc8102e", y=1854), wm("white@0.85", 120)]) + "[o]")
+    elif style == "polaroid":  # cream table, tilted white instant-print with clip + caption in the thick bottom border
+        fc = (f"color=c=0xe9dcc3:s={W}x{H}:d={d:.2f}[bg];[0:v]scale=900:-2,setsar=1,eq=saturation=1.1:gamma=1.03,"
+              f"pad=iw+60:ih+60+230:30:30:color=white,format=rgba,rotate=-3*PI/180:ow=rotw(-3*PI/180):oh=roth(-3*PI/180):c=none[p];"
+              f"[bg][p]overlay=(W-w)/2:(H-h)/2-40:shortest=1,"
+              + ",".join([txt(HK, ANTON, 70, 190, color="0x222222", anim=False)] + [txt(cap, PXB, 42, 1120, color="0x333333", anim=False), txt(sub.upper(), PXB, 30, 1205, color="0x7a6a50", anim=False), pbar(d, "0x7a6a50", y=H - 10), wm("0x5a4a30", H - 120)]) + "[o]")
     else:                    # blurfill: blurred zoomed background + big clip + hook box
         h1, _ = lines(HK, ANTON, 90, 260, 20, color="black", box="0xffd400", anim=True)
         fc = (f"[0:v]split[a][b];[a]scale=-2:{H},crop={W}:{H},boxblur=28:2,eq=brightness=-0.12[bg];[b]scale={W}:-2,setsar=1[v];[bg][v]overlay=0:(H-h)/2,"
