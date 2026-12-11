@@ -19,11 +19,11 @@ def font(n):
 ANTON, BEBAS, PBLACK, PXB = (font(x) for x in ["Anton-Regular.ttf", "BebasNeue-Regular.ttf", "Poppins-Black.ttf", "Poppins-ExtraBold.ttf"])
 W, H = 1080, 1920
 PALETTES = [("0x0b1d3a", "0xff7a00", "0xffb066"), ("0x0a0a0a", "0xffc400", "0xffe08a"), ("0x062a5c", "0xff9933", "0x7fd17f"), ("0x1a0b2e", "0x00d4ff", "0x9be7ff")]
-TRENDS = ["meme", "split", "cinematic", "neon", "blurfill", "vhs", "ticker", "polaroid"]
+TRENDS = ["meme", "split", "cinematic", "neon", "blurfill", "vhs", "ticker", "polaroid", "duotone"]
 
 def run(c, t=1800):
     r = subprocess.run(c, capture_output=True, text=True, timeout=t)
-    if r.returncode: raise RuntimeError(r.stderr[-900:])
+    if r.returncode: raise RuntimeError(r.stderr[-2500:])
     return r
 def dur(p): return float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]).stdout.strip())
 def esc(t):
@@ -159,6 +159,12 @@ def trend(core, out, hook, sub, cap, style, pal=None):
               f"pad=iw+60:ih+60+230:30:30:color=white,format=rgba,rotate=-3*PI/180:ow=rotw(-3*PI/180):oh=roth(-3*PI/180):c=none[p];"
               f"[bg][p]overlay=(W-w)/2:(H-h)/2-40:shortest=1,"
               + ",".join([txt(HK, ANTON, 70, 190, color="0x222222", anim=False)] + [txt(cap, PXB, 42, 1120, color="0x333333", anim=False), txt(sub.upper(), PXB, 30, 1205, color="0x7a6a50", anim=False), pbar(d, "0x7a6a50", y=H - 10), wm("0x5a4a30", H - 120)]) + "[o]")
+    elif style == "duotone":  # pop-art duotone (magenta/cyan) clip, bold hook above, color slab behind
+        h1, _ = lines(HK, ANTON, 92, 250, 20, color="white", border=6)
+        fc = (f"color=c=0x1a0b2e:s={W}x{H}:d={d:.2f}[bg];[0:v]scale={W}:-2,setsar=1,format=gray,format=rgb24,"
+              f"colorchannelmixer=rr=0.95:rg=0.55:rb=0.2:gr=0.05:gg=0.35:gb=0.2:br=0.6:bg=0.7:bb=0.55,eq=contrast=1.15[v];"
+              f"[bg][v]overlay=0:(H-h)/2,drawbox=x=0:y=1340:w=1080:h=8:color=0xff2d95:t=fill,"
+              + ",".join(h1 + [txt(sub.upper(), PXB, 32, 1370, color="0x00e5ff", anim=False), txt(cap, PXB, 44, 1450, anim=False), wm("0x00e5ff", H - 170)]) + "[o]")
     else:                    # blurfill: blurred zoomed background + big clip + hook box
         h1, _ = lines(HK, ANTON, 90, 260, 20, color="black", box="0xffd400", anim=True)
         fc = (f"[0:v]split[a][b];[a]scale=-2:{H},crop={W}:{H},boxblur=28:2,eq=brightness=-0.12[bg];[b]scale={W}:-2,setsar=1[v];[bg][v]overlay=0:(H-h)/2,"
