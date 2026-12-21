@@ -81,12 +81,13 @@ def candidates(s, old):
 def rank(e): return {"SIX": 3, "WICKET": 2, "FOUR": 1}[e["kind"]] * 10 + (5 if (e.get("batter") or e.get("bowler")) else 0) + random.random()
 
 def find_moments(v, s, k=1):
+    print("match:", v["slug"], flush=True)
     """Up to k best India moments of one match (different kinds first). Each gets 'sure' = scorebug was on screen
     right at the moment, so the clip window is reliable -> only then a title goes on the video (user 2026-12-01)."""
     src = str(m.SRC / f"{v['slug'][:50]}.mp4")
-    m.run(["ffmpeg", "-y", "-v", "error", "-i", v["playbackUrl"], "-c", "copy", src], 1500)
-    tl, total = E.timeline(src)
-    ev = E.india_events(E.events(tl)); print(v["title"], len(tl), "readings", len(ev), "events")
+    m.run(["ffmpeg", "-y", "-v", "error", "-rw_timeout", "20000000", "-i", v["playbackUrl"], "-c", "copy", src], 600)
+    tl, total = E.timeline(src, step=3.0)
+    ev = E.india_events(E.events(tl)); print(v["title"], len(tl), "readings", len(ev), "events", flush=True)
     done = set(s.get("moments", []))
     ev = [e for e in ev if f"{v['slug']}@{int(e['t1'])}" not in done]
     if not ev: Path(src).unlink(missing_ok=True); return None, []
@@ -107,8 +108,8 @@ def find_moments(v, s, k=1):
         out.append(e); kinds.add(e["kind"])
     return src, out
 
-BATCH_MAX = int(os.environ.get("BATCH_MAX", "4"))   # shorts per hourly batch
-TIME_BUDGET = 40 * 60                                # seconds; runner job limit 55 min
+BATCH_MAX = int(os.environ.get("BATCH_MAX", "1"))   # shorts per hourly batch (1 = reliable on the 55-min runner)
+TIME_BUDGET = 25 * 60                                # seconds; runner job limit 55 min
 T0 = time.time()
 
 def hook_text(mo, recent):
