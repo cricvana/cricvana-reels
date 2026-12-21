@@ -13,7 +13,7 @@ concurrency: shorts
 jobs:
   shorts:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core tesseract-ocr
@@ -25,7 +25,8 @@ jobs:
           CF_TOKEN: ${{ secrets.CF_TOKEN }}
           CF_ACCOUNT: ${{ vars.CF_ACCOUNT }}
           SLOT: ${{ github.event.inputs.slot }}
-        run: python pro_shorts.py
+          BATCH_MAX: "1"
+        run: python -u pro_shorts.py
       - name: Save state
         if: always()
         run: |
