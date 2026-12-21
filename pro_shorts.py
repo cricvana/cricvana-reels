@@ -88,10 +88,10 @@ def find_moments(v, s, k=1):
     m.run(["ffmpeg", "-y", "-v", "error", "-rw_timeout", "20000000", "-i", v["playbackUrl"], "-c", "copy", src], 600)
     tl, total = E.timeline(src, step=3.0)
     ev = E.india_events(E.events(tl)); print(v["title"], len(tl), "readings", len(ev), "events", flush=True)
-    ev = sorted(ev, key=rank, reverse=True)[:6]   # enrich only the best few: OCR is serial and slow
-    print("enriching", len(ev), flush=True)
     done = set(s.get("moments", []))
     ev = [e for e in ev if f"{v['slug']}@{int(e['t1'])}" not in done]
+    ev = sorted(ev, key=rank, reverse=True)[:6]   # enrich only the best few: OCR is serial and slow
+    print("enriching", len(ev), flush=True)
     if not ev: Path(src).unlink(missing_ok=True); return None, []
     ev = E.enrich(src, ev); L = S.loud(src)
     for e in ev:
