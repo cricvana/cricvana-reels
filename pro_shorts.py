@@ -86,7 +86,12 @@ def find_moments(v, s, k=1):
     right at the moment, so the clip window is reliable -> only then a title goes on the video (user 2026-12-01)."""
     src = str(m.SRC / f"{v['slug'][:50]}.mp4")
     m.run(["ffmpeg", "-y", "-v", "error", "-rw_timeout", "20000000", "-i", v["playbackUrl"], "-c", "copy", src], 600)
-    tl, total = E.timeline(src, step=3.0)
+    d = E.duration(src)
+    if d > 2700:   # 45 min+: too heavy for the hourly runner
+        Path(src).unlink(missing_ok=True); print("skip long:", v["slug"], round(d), flush=True); return None, []
+    step = 3.0 if d <= 900 else (5.0 if d <= 1800 else 8.0)
+    print("dur", round(d), "step", step, flush=True)
+    tl, total = E.timeline(src, step=step)
     ev = E.india_events(E.events(tl)); print(v["title"], len(tl), "readings", len(ev), "events", flush=True)
     done = set(s.get("moments", []))
     ev = [e for e in ev if f"{v['slug']}@{int(e['t1'])}" not in done]
