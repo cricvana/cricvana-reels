@@ -4,7 +4,7 @@ Each run: find ONE real key moment (scorebug-proven SIX / FOUR / WICKET, or a pl
 render it in 3 looks (classic template, full 9:16, today's trend style) and send all 3 to the Telegram DM.
 Hook/title say exactly what happens - built only from facts the scorebug proves.
 env: TG_TOKEN, TG_CHAT, CF_ACCOUNT, CF_TOKEN, SLOT (optional: 11/14/19)"""
-import os, re, json, random, datetime, html, time, traceback, requests
+import os, re, json, random, datetime, html, time, traceback, signal, requests
 from pathlib import Path
 import make_reels as m, events as E, styles as S
 
@@ -143,6 +143,10 @@ def send_one(v, mo, s, n):
     return ok
 
 src_of = {}
+
+def _alarm(signum, frame):
+    raise TimeoutError("match time cap")
+
 def main():
     s = m.st(); s.setdefault("pro_done", []); s.setdefault("moments", []); s.setdefault("hooks", []); s.setdefault("reels", []); s.setdefault("recent_matches", [])
     recent = set(s["recent_matches"][-12:])            # different topics: no match repeated within ~3 batches
@@ -157,7 +161,9 @@ def main():
         if sent >= BATCH_MAX or time.time() - T0 > TIME_BUDGET or tried >= BATCH_MAX + 3: break
         tried += 1
         try:
+            signal.signal(signal.SIGALRM, _alarm); signal.alarm(900)   # hard 15-min cap per match
             src, mos = find_moments(v, s, 1)
+            signal.alarm(0)
             if not mos:
                 if v in old: s["pro_done"].append(v["slug"])
                 continue
@@ -167,6 +173,8 @@ def main():
             s["recent_matches"] = (s["recent_matches"] + [v["slug"]])[-40:]
             if v in old: s["pro_done"].append(v["slug"])
             Path(src).unlink(missing_ok=True)
+        except TimeoutError:
+            signal.alarm(0); print("timeout:", v["slug"], flush=True)
         except Exception: traceback.print_exc()
         m.save(s)
     if not sent:
