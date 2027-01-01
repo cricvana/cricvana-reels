@@ -19,7 +19,7 @@ def font(n):
 ANTON, BEBAS, PBLACK, PXB = (font(x) for x in ["Anton-Regular.ttf", "BebasNeue-Regular.ttf", "Poppins-Black.ttf", "Poppins-ExtraBold.ttf"])
 W, H = 1080, 1920
 PALETTES = [("0x0b1d3a", "0xff7a00", "0xffb066"), ("0x0a0a0a", "0xffc400", "0xffe08a"), ("0x062a5c", "0xff9933", "0x7fd17f"), ("0x1a0b2e", "0x00d4ff", "0x9be7ff")]
-TRENDS = ["meme", "split", "cinematic", "neon", "blurfill", "vhs", "ticker", "polaroid", "duotone", "reflect"]
+TRENDS = ["meme", "split", "cinematic", "neon", "blurfill", "vhs", "ticker", "polaroid", "duotone", "reflect", "filmstrip"]
 
 def run(c, t=1800):
     r = subprocess.run(c, capture_output=True, text=True, timeout=t)
@@ -172,6 +172,13 @@ def trend(core, out, hook, sub, cap, style, pal=None):
               f"[bg][a]overlay=0:520[t1];[t1][r]overlay=0:520+{608}[t2];[t2]format=yuv420p,"
               f"drawbox=x=0:y={520+608}:w={W}:h=4:color={ACC}:t=fill,"
               + ",".join(h1 + [txt(sub.upper(), PXB, 32, 1560, color=SUB, anim=False), txt(cap, PXB, 44, 1640, anim=False), wm(y=H - 120)]) + "[o]")
+    elif style == "filmstrip":  # 35mm film strip: black band with sprocket holes, sepia-warm clip, frame number, hook above
+        h1, _ = lines(HK, ANTON, 86, 250, 20, color="white", border=5)
+        y0 = (H - 608) // 2 - 70
+        holes = ",".join(f"drawbox=x={x}:y={yy}:w=34:h=40:color=0xe9dcc3:t=fill" for x in range(20, W, 70) for yy in (y0 + 15, y0 + 608 + 140 - 55))
+        fc = (f"color=c=0x0c0a08:s={W}x{H}:d={d:.2f}[bg];[0:v]scale={W}:-2,setsar=1,eq=contrast=1.1:saturation=0.85,noise=alls=8:allf=t[v];"
+              f"[bg][v]overlay=0:(H-h)/2,drawbox=x=0:y={y0}:w={W}:h=70:color=0x1a1612:t=fill,drawbox=x=0:y={y0 + 608 + 70}:w={W}:h=70:color=0x1a1612:t=fill,{holes},"
+              + ",".join(h1 + [txt(sub.upper(), PXB, 32, y0 + 608 + 170, color="0xe9dcc3", anim=False), txt(cap, PXB, 44, y0 + 608 + 250, anim=False), wm("0xe9dcc3", H - 170)]) + "[o]")
     else:                    # blurfill: blurred zoomed background + big clip + hook box
         h1, _ = lines(HK, ANTON, 90, 260, 20, color="black", box="0xffd400", anim=True)
         fc = (f"[0:v]split[a][b];[a]scale=-2:{H},crop={W}:{H},boxblur=28:2,eq=brightness=-0.12[bg];[b]scale={W}:-2,setsar=1[v];[bg][v]overlay=0:(H-h)/2,"
